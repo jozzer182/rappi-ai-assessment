@@ -1,0 +1,27 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Artifacts
+test_*.pdf
+pandasai.log
+cache/
+
+# Firebase
+.firebase/
+.firebaserc
+*-firestore-key.json
+*-key.json
+
+# Media (GIFs/videos referenced via GitHub URL, not stored in repo)
+vid/*.mp4
+
+# Scraped data (too large for git)
+case_2_competitive/data_raw/*.html
+case_2_competitive/data_raw/*.json
+case_2_competitive/data_raw/direcciones.txt
+
+# Exports (runtime generated)
+exports/

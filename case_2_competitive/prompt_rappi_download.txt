@@ -1,0 +1,30 @@
+Necesito que descargues el HTML de la pagina de Rappi McDonald's para la direccion numero 4.
+
+PASO 1 - Leer la direccion:
+Lee el archivo /home/jlzdz/direcciones.json con cat. Busca la entrada con key "4" y extrae el campo "address". Ese es el texto que vas a escribir en el campo de direccion de Rappi. Guarda tambien el valor de "num" que es 4, lo usaras para el nombre del archivo.
+
+PASO 2 - Navegar a Rappi:
+En el navegador, ve a la URL: https://www.rappi.com.mx/restaurantes/1923216656-mcdonalds
+Espera a que cargue completamente (5 segundos).
+
+PASO 3 - Abrir el selector de direccion:
+En la parte superior izquierda de la pagina hay un icono/boton de direccion (ubicacion). Haz clic en el. Espera 8 segundos porque el modal tarda en abrir.
+
+PASO 4 - Escribir la direccion:
+En el modal que se abrio, hay un campo de texto que dice "Escribe tu direccion" o "Escribe direccion de entrega". Haz clic en ese campo, borra cualquier texto existente, y escribe la direccion que leiste del JSON (el campo "address" de la entrada "4"). Despues presiona Enter. Espera 5 segundos.
+
+PASO 5 - Confirmar la ubicacion:
+Ahora el modal cambia a un estado de "Verifica tu ubicacion" con un mapa. En la parte inferior hay un boton verde que dice "Confirma direccion" o "Confirmar ubicacion". Haz clic en ese boton. Espera 3 segundos.
+
+PASO 6 - Guardar la direccion:
+Puede aparecer otro boton que dice "Guardar direccion". Si aparece, haz clic en el tambien. Espera 5 segundos para que la pagina se recargue con la nueva direccion.
+
+PASO 7 - Descargar el HTML:
+Una vez que la pagina se haya actualizado con la nueva direccion, guarda el HTML completo de la pagina renderizada en: /home/jlzdz/rappi_4.html
+
+Puedes hacerlo con un comando en terminal que use el navegador o con JavaScript en la consola del navegador para obtener document.documentElement.outerHTML y guardarlo en ese archivo. O usa cualquier metodo que tengas disponible para guardar el HTML renderizado.
+
+IMPORTANTE:
+- No me preguntes nada, ejecuta todos los pasos.
+- El archivo de salida DEBE llamarse exactamente: /home/jlzdz/rappi_4.html
+- Muestrame el resultado: si se guardo el HTML y cuanto pesa el archivo (ls -lh).

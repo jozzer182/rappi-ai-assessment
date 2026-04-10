@@ -1,0 +1,30 @@
+version: "3.8"
+
+services:
+  caso1:
+    image: us-central1-docker.pkg.dev/rappi-ai-assessment/rappi-repo/rappi-ai-bot:latest
+    container_name: rappi-app
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  caso2:
+    build:
+      context: ./case_2_competitive
+      dockerfile: Dockerfile
+    container_name: rappi-scraper
+    env_file:
+      - .env
+    volumes:
+      - ./case_2_competitive/data_raw:/app/data_raw
+      - ./case_2_competitive/analysis:/app/analysis
+    restart: unless-stopped
+    profiles:
+      - scraper

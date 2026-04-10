@@ -1,0 +1,48 @@
+__pycache__/
+*.pyc
+*.pyo
+.git/
+.env
+.env.*
+.env.example
+node_modules/
+*.egg-info/
+.pytest_cache/
+**/.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Firebase
+.firebase/
+.firebaserc
+firebase.json
+firebase-public/
+
+# Tests
+tests/
+
+# Scripts / docs
+scripts/
+*.md
+GCP_DEPLOYMENT_LESSONS_LEARNED.md
+
+# Artifacts
+test_*.pdf
+pandasai.log
+cache/
+exports/
+
+# Docker (don't copy itself)
+Dockerfile
+docker-compose*.yml
+.dockerignore
+venv/
+.venv/
+.vscode/
+.idea/
+# Exclude heavy HTML/JSON scrape files but keep CSVs
+case_2_competitive/data_raw/*.html
+case_2_competitive/data_raw/*.json
+case_2_competitive/data_raw/direcciones.txt
