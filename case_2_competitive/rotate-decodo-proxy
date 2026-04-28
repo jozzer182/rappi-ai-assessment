@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Rotates the Decodo upstream port in Squid config and reloads.
+# Usage: sudo rotate-decodo-proxy <port>
+set -euo pipefail
+
+PORT="${1:-}"
+if ! [[ "$PORT" =~ ^200[0-9][0-9]$ ]] || [ "$PORT" -lt 20001 ] || [ "$PORT" -gt 20020 ]; then
+    echo "Invalid port: $PORT (must be 20001-20020)" >&2
+    exit 1
+fi
+
+sed -i "s|cache_peer mx.decodo.com parent [0-9]* |cache_peer mx.decodo.com parent ${PORT} |" /etc/squid/squid.conf
+squid -k reconfigure
+echo "Squid reconfigured to mx.decodo.com:${PORT}"

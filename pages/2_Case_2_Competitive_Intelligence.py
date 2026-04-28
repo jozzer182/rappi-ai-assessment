@@ -166,6 +166,7 @@ st.markdown(
     '<a href="/" target="_self">Inicio</a>'
     '<a href="/Case_1_Intelligent_Analysis" target="_self">Caso 1</a>'
     '<a href="/Case_2_Competitive_Intelligence" target="_self" class="active">Caso 2</a>'
+    '<a href="/Case_2_Time_Series_Dashboard" target="_self">Caso 2 Mejorado</a>'
     '</nav></div>'
     '<div class="candidate">Candidato: <strong>José Zarabanda</strong></div>'
     '</div>', unsafe_allow_html=True,
@@ -182,8 +183,8 @@ st.markdown(
 
 
 # ── Tabs ─────────────────────────────────────────────────────────────────────
-tab_context, tab_dashboard, tab_findings = st.tabs(
-    ["Contexto del Problema", "Dashboard Interactivo", "Hallazgos Clave"]
+tab_context, tab_dashboard, tab_findings, tab_screenshots = st.tabs(
+    ["Contexto del Problema", "Dashboard Interactivo", "Hallazgos Clave", "\U0001f4f8 Capturas de Pantalla"]
 )
 
 # ── Tab 1: Problem Context ───────────────────────────────────────────────────
@@ -712,3 +713,126 @@ with tab_findings:
                 df["address_zone"].nunique() if "address_zone" in df.columns else 1),
             unsafe_allow_html=True,
         )
+
+# ── Tab 4: Screenshots ───────────────────────────────────────────────────────
+with tab_screenshots:
+    import datetime
+
+    # Screenshots directory: mounted as /app/screenshots in Docker,
+    # or ~/screenshots locally for development.
+    _SCREENSHOTS_DOCKER = Path("/app/screenshots")
+    _SCREENSHOTS_LOCAL = Path.home() / "screenshots"
+    _SCREENSHOTS_DIR = _SCREENSHOTS_DOCKER if _SCREENSHOTS_DOCKER.is_dir() else _SCREENSHOTS_LOCAL
+
+    PLATFORM_INFO = {
+        "rappi": {"label": "Rappi", "color": "#FF441F", "prefix": "rappi_screen_"},
+        "didi": {"label": "DiDi Food", "color": "#FF6633", "prefix": "didi_screen_"},
+        "uber": {"label": "Uber Eats", "color": "#06C167", "prefix": "uber_screen_"},
+    }
+
+    st.markdown(
+        '<p style="font-size:0.82rem;color:{};margin-bottom:1rem;">'
+        'Capturas tomadas automáticamente al final de cada scraper NutJS. '
+        'Se guardan en <code>~/screenshots/</code> en la VM y se montan en Docker '
+        'como <code>/app/screenshots</code> (solo lectura).</p>'.format(TEXT_SUB),
+        unsafe_allow_html=True,
+    )
+
+    if not _SCREENSHOTS_DIR.is_dir():
+        st.info(
+            "No se encontró el directorio de capturas en `{}` ni en `{}`. "
+            "Ejecuta el pipeline para generar las primeras capturas.".format(
+                _SCREENSHOTS_DOCKER, _SCREENSHOTS_LOCAL)
+        )
+    else:
+        # Collect all screenshot files
+        all_imgs = sorted(_SCREENSHOTS_DIR.glob("*.jpg")) + sorted(_SCREENSHOTS_DIR.glob("*.png"))
+
+        if not all_imgs:
+            st.info(
+                "El directorio `{}` existe pero no contiene capturas todavía. "
+                "Ejecuta el pipeline primero.".format(_SCREENSHOTS_DIR)
+            )
+        else:
+            # Build a dict: address_number → {platform: path}
+            addr_map: dict = {}
+            for img_path in all_imgs:
+                fname = img_path.name  # e.g. rappi_screen_3.jpg
+                for plat_key, info in PLATFORM_INFO.items():
+                    prefix = info["prefix"]
+                    if fname.startswith(prefix):
+                        addr_num = fname[len(prefix):].split(".")[0]
+                        if addr_num not in addr_map:
+                            addr_map[addr_num] = {}
+                        addr_map[addr_num][plat_key] = img_path
+
+            if not addr_map:
+                st.warning("No se encontraron capturas con el formato esperado (rappi_screen_N.jpg, etc.).")
+            else:
+                # Address selector
+                addr_options = sorted(addr_map.keys(), key=lambda x: int(x) if x.isdigit() else 0)
+                sel_addr = st.selectbox(
+                    "Dirección (número)",
+                    options=addr_options,
+                    format_func=lambda n: "Dirección #{}".format(n),
+                )
+
+                st.markdown("---")
+                plats_for_addr = addr_map[sel_addr]
+
+                if not plats_for_addr:
+                    st.info("No hay capturas para la dirección #{}.".format(sel_addr))
+                else:
+                    cols = st.columns(len(plats_for_addr))
+                    for col, (plat_key, img_path) in zip(cols, plats_for_addr.items()):
+                        info = PLATFORM_INFO[plat_key]
+                        mtime = datetime.datetime.fromtimestamp(img_path.stat().st_mtime)
+                        size_kb = img_path.stat().st_size / 1024
+                        with col:
+                            st.markdown(
+                                '<p style="font-weight:700;color:{};font-size:0.95rem;margin-bottom:0.3rem;">'
+                                '{}</p>'
+                                '<p style="font-size:0.75rem;color:{};">{} · {:.0f} KB</p>'.format(
+                                    info["color"], info["label"],
+                                    TEXT_SUB,
+                                    mtime.strftime("%Y-%m-%d %H:%M"),
+                                    size_kb,
+                                ),
+                                unsafe_allow_html=True,
+                            )
+                            st.image(str(img_path), use_column_width=True)
+                            with open(img_path, "rb") as img_file:
+                                st.download_button(
+                                    label="\U0001f4e5 Descargar",
+                                    data=img_file,
+                                    file_name=img_path.name,
+                                    mime="image/jpeg",
+                                    use_container_width=True,
+                                    key="dl_{}_{}".format(plat_key, sel_addr),
+                                )
+
+                # Summary table
+                st.markdown("---")
+                st.markdown(
+                    '<p style="font-size:0.78rem;color:{};text-transform:uppercase;'
+                    'letter-spacing:1px;font-weight:600;margin-bottom:0.5rem;">'
+                    'TODAS LAS CAPTURAS DISPONIBLES</p>'.format(TEXT_SUB),
+                    unsafe_allow_html=True,
+                )
+                summary_rows = []
+                for addr_num in addr_options:
+                    for plat_key, img_path in addr_map[addr_num].items():
+                        mtime = datetime.datetime.fromtimestamp(img_path.stat().st_mtime)
+                        summary_rows.append({
+                            "Dirección": "Dir. #{}".format(addr_num),
+                            "Plataforma": PLATFORM_INFO[plat_key]["label"],
+                            "Archivo": img_path.name,
+                            "Tamaño (KB)": round(img_path.stat().st_size / 1024, 1),
+                            "Última captura": mtime.strftime("%Y-%m-%d %H:%M"),
+                        })
+                if summary_rows:
+                    st.dataframe(
+                        pd.DataFrame(summary_rows),
+                        use_container_width=True,
+                        hide_index=True,
+                    )

@@ -57,6 +57,8 @@ Diccionario de métricas:
 Semanas: L8W = hace 8 semanas (antiguo), L0W = semana actual (reciente).
 WEEK_TREND positivo = mejora. WEEK_AVG = promedio de las 9 semanas.
 
+CRÍTICO PARA EL CÓDIGO: Al generar pandas, NO uses tuplas en los índices o slices (ej: df.loc[:, ('A', 'B')]). Usa listas simples df[['A', 'B']] o .xs(), ya que hay un bug en el parser AST que falla con tuplas.
+
 Pregunta: {user_question}
 """
 

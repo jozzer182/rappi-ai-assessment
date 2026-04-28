@@ -1,0 +1,8 @@
+{
+  "name": "rappi-nutjs-scraper",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@nut-tree-fork/nut-js": "^4.2.2"
+  }
+}

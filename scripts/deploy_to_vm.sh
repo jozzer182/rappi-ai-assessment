@@ -50,6 +50,7 @@ echo y | gcloud compute ssh "$VM_NAME" --zone="$VM_ZONE" --command="\
     -p ${PORT}:8501 \
     -e ANTHROPIC_API_KEY=\$ANTHROPIC_API_KEY \
     -v /home/jlzdz/rappiai-firestore-key.json:/app/rappiai-firestore-key.json:ro \
+    -v /home/jlzdz/screenshots:/app/screenshots:ro \
     -e GOOGLE_APPLICATION_CREDENTIALS=/app/rappiai-firestore-key.json \
     ${FULL_IMAGE} && \
   sleep 5 && \

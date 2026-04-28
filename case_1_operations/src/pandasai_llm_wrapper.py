@@ -56,7 +56,7 @@ except ImportError:
             )
             response = self._call_api(prompt)
             text = response.content[0].text
-            return self._strip_code_fences(text)
+            return text
 
         def _call_api(self, prompt: str):
             """Llama a la API de Anthropic. Reintenta 1 vez si RateLimitError."""
@@ -74,9 +74,4 @@ except ImportError:
                     messages=[{"role": "user", "content": prompt}],
                 )
 
-        @staticmethod
-        def _strip_code_fences(text: str) -> str:
-            """Elimina bloques ```python ... ``` del texto."""
-            text = re.sub(r"^```(?:python)?\s*\n", "", text.strip())
-            text = re.sub(r"\n```\s*$", "", text)
-            return text.strip()
+

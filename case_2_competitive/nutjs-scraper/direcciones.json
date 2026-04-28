@@ -1,0 +1,122 @@
+{
+    "1": {
+        "address": "Av. Presidente Masaryk 61, Polanco, CDMX",
+        "zone": "Polanco",
+        "type": "Wealthy",
+        "zona_desc": "Premium"
+    },
+    "2": {
+        "address": "Alvaro Obregon 110, Roma Norte, CDMX",
+        "zone": "RomaNorte",
+        "type": "Wealthy",
+        "zona_desc": "Trendy"
+    },
+    "3": {
+        "address": "Av. Insurgentes Sur 1602, Florida, CDMX",
+        "zone": "Florida",
+        "type": "Wealthy",
+        "zona_desc": "Corporativo"
+    },
+    "4": {
+        "address": "Sonora 180, Condesa, CDMX",
+        "zone": "Condesa",
+        "type": "Wealthy",
+        "zona_desc": "Turistico"
+    },
+    "5": {
+        "address": "Av. Revolucion 1500, San Angel, CDMX",
+        "zone": "SanAngel",
+        "type": "Wealthy",
+        "zona_desc": "Residencial alto"
+    },
+    "6": {
+        "address": "Patriotismo 229, Escandon, CDMX",
+        "zone": "Escandon",
+        "type": "Middle-class",
+        "zona_desc": "Transicion"
+    },
+    "7": {
+        "address": "Av. Coyoacan 1035, Del Valle, CDMX",
+        "zone": "DelValle",
+        "type": "Middle-class",
+        "zona_desc": "Residencial medio"
+    },
+    "8": {
+        "address": "Felix Cuevas 369, Tlacoquemecatl, CDMX",
+        "zone": "Tlacoquemecatl",
+        "type": "Middle-class",
+        "zona_desc": "Residencial medio"
+    },
+    "9": {
+        "address": "Av. Miguel Angel de Quevedo 500, Coyoacan, CDMX",
+        "zone": "Coyoacan",
+        "type": "Middle-class",
+        "zona_desc": "Universitario"
+    },
+    "10": {
+        "address": "Av. Taxquena 1201, Taxquena, CDMX",
+        "zone": "Taxquena",
+        "type": "Middle-class",
+        "zona_desc": "Transporte"
+    },
+    "11": {
+        "address": "Calzada de Tlalpan 2800, Portales, CDMX",
+        "zone": "Portales",
+        "type": "Low-income",
+        "zona_desc": "Popular"
+    },
+    "12": {
+        "address": "Av. Tlahuac 3200, Iztapalapa, CDMX",
+        "zone": "Iztapalapa",
+        "type": "Low-income",
+        "zona_desc": "Periferico"
+    },
+    "13": {
+        "address": "Av. Zaragoza 200, Venustiano Carranza, CDMX",
+        "zone": "VenustianoCarranza",
+        "type": "Low-income",
+        "zona_desc": "Popular"
+    },
+    "14": {
+        "address": "Av. Central 500, Ecatepec, EdoMex",
+        "zone": "Ecatepec",
+        "type": "Low-income",
+        "zona_desc": "EDOMEX periferico"
+    },
+    "15": {
+        "address": "Av. Texcoco 122, Neza, EdoMex",
+        "zone": "Neza",
+        "type": "Low-income",
+        "zona_desc": "EDOMEX popular"
+    },
+    "16": {
+        "address": "Av. Las Torres 200, Cuautitlan, EdoMex",
+        "zone": "Cuautitlan",
+        "type": "Low-income",
+        "zona_desc": "EDOMEX lejano"
+    },
+    "17": {
+        "address": "Blvd. Puerto Aereo 390, Aeropuerto, CDMX",
+        "zone": "Aeropuerto",
+        "type": "Middle-class",
+        "zona_desc": "Hub movilidad"
+    },
+    "18": {
+        "address": "Av. Santa Fe 440, Santa Fe, CDMX",
+        "zone": "SantaFe",
+        "type": "Wealthy",
+        "zona_desc": "Centro comercial"
+    },
+    "19": {
+        "address": "Av. Xola 900, Narvarte, CDMX",
+        "zone": "Narvarte",
+        "type": "Middle-class",
+        "zona_desc": "Residencial joven"
+    },
+    "20": {
+        "address": "Ermita Iztapalapa 4200, Iztapalapa, CDMX",
+        "zone": "ErmitaIztapalapa",
+        "type": "Low-income",
+        "zona_desc": "Alta densidad"
+    }
+}

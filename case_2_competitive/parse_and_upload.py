@@ -370,13 +370,22 @@ def parse_rappi(html_path):
     log.info("  Store data type: %s, keys: %s", type(store_data).__name__,
              list(store_data.keys())[:15] if isinstance(store_data, dict) else "N/A")
 
+    # Rappi sometimes wraps store_data in a list — unwrap it
+    if isinstance(store_data, list):
+        store_data = next((item for item in store_data if isinstance(item, dict) and item.get("name")), None)
+        if store_data is None:
+            log.error("  store_data is a list but no dict with 'name' found inside. Content: %s",
+                      str(store_data)[:500])
+            return []
+        log.info("  Unwrapped store_data from list. Keys: %s", list(store_data.keys())[:15])
+
     store = {}
     store["store_name"] = store_data.get("name")
     store["store_id"] = str(store_data.get("id", ""))
     store["store_url"] = None
     cats = store_data.get("categories", "")
     if isinstance(cats, list):
-        store["categories"] = ", ".join(cats)
+        store["categories"] = ", ".join(str(c) for c in cats)
     else:
         store["categories"] = str(cats).replace(" · ", ", ") if cats else ""
     store["price_range"] = None
@@ -589,7 +598,7 @@ def parse_ubereats(html_path):
             for text in texts:
                 if text == "\u2022" or text == ".":
                     continue
-                if re.match(r"^\$[\d,.]+$", text):
+                if re.match(r"^(?:MX)?\$[\d,.]+$", text):
                     price_val = parse_price(text)
                     if price_count == 0:
                         product["current_price"] = price_val
@@ -597,7 +606,7 @@ def parse_ubereats(html_path):
                         product["original_price"] = price_val
                     price_count += 1
                     continue
-                dm = re.match(r"^-\s*(\d+)%$", text)
+                dm = re.match(r"^-?\s*(\d+)%\s*(?:off|OFF)?$", text.strip())
                 if dm:
                     if not product["discount"]:
                         product["discount"] = "{}% OFF".format(dm.group(1))
@@ -616,6 +625,12 @@ def parse_ubereats(html_path):
                 if not product["description"] and len(text) > 15:
                     product["description"] = text
                     continue
+
+            # Derive discount_pct from prices if not captured from badge
+            if (product.get("original_price") and product.get("current_price")
+                    and not product.get("discount_pct")):
+                savings = product["original_price"] - product["current_price"]
+                product["discount_pct"] = round((savings / product["original_price"]) * 100, 1)
 
             product["available_now"] = True
             product["available_hours"] = None
@@ -678,7 +693,9 @@ def upload_to_firestore(all_rows, project_id="rappiai"):
         return 0
 
     COLLECTION = "competitive_products"
+    COLLECTION_TS = "competitive_products_ts"
     upload_time = datetime.now(timezone.utc).isoformat()
+    ts_suffix = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M")
     total_uploaded = 0
     platform_stats = {}
 
@@ -721,6 +738,13 @@ def upload_to_firestore(all_rows, project_id="rappiai"):
                 if row[key] == "" or row[key] == "None":
                     row[key] = None
 
+            # Time-series doc ID includes timestamp
+            ts_doc_id = "{}_{}_{}_{}_{}".format(
+                platform, zone, prod_id,
+                category.replace(" ", "_")[:20],
+                ts_suffix,
+            )
+
             try:
                 doc_ref = db.collection(COLLECTION).document(doc_id)
                 batch.set(doc_ref, row)
@@ -728,7 +752,14 @@ def upload_to_firestore(all_rows, project_id="rappiai"):
             except Exception as e:
                 log.error("  Error adding doc %s: %s", doc_id, e)
 
-            if batch_count >= 450:
+            try:
+                ts_ref = db.collection(COLLECTION_TS).document(ts_doc_id)
+                batch.set(ts_ref, row)
+                batch_count += 1
+            except Exception as e:
+                log.error("  Error adding ts doc %s: %s", ts_doc_id, e)
+
+            if batch_count >= 400:
                 try:
                     batch.commit()
                     log.info("    Committed batch of %d docs", batch_count)
@@ -749,7 +780,7 @@ def upload_to_firestore(all_rows, project_id="rappiai"):
         total_uploaded += len(rows)
         platform_stats[platform] = len(rows)
 
-    # Update metadata doc
+    # Update metadata doc (latest snapshot)
     meta_key = "address{}_scrape".format(ADDR_NUM)
     try:
         meta_doc = {
@@ -762,6 +793,21 @@ def upload_to_firestore(all_rows, project_id="rappiai"):
         log.info("  Meta doc written: competitive_meta/%s", meta_key)
     except Exception as e:
         log.error("  Failed to write meta doc: %s", e)
+
+    # Time-series metadata (append-only)
+    ts_meta_key = "address{}_{}_scrape".format(ADDR_NUM, ts_suffix)
+    try:
+        ts_meta_doc = {
+            "upload_time": upload_time,
+            "total_products": total_uploaded,
+            "platforms": platform_stats,
+            "scrape_batch": ts_suffix,
+            **ADDRESS_INFO,
+        }
+        db.collection("competitive_meta_ts").document(ts_meta_key).set(ts_meta_doc)
+        log.info("  TS Meta doc written: competitive_meta_ts/%s", ts_meta_key)
+    except Exception as e:
+        log.error("  Failed to write TS meta doc: %s", e)
 
     log.info("  Total uploaded: %d docs", total_uploaded)
     return total_uploaded
